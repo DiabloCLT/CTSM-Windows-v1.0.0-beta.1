@@ -1,0 +1,75 @@
+name: CTSM Windows Portable
+
+on:
+  workflow_dispatch:
+    inputs:
+      webview2_cab_url:
+        description: URL oficial opcional do CAB WebView2 Fixed Version x64
+        type: string
+        required: false
+      fabric_eula:
+        description: Aceito a EULA do Minecraft para o teste descartável com Fabric oficial
+        type: boolean
+        default: false
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Compilar React e Tauri x64
+        working-directory: desktop
+        run: |
+          npm ci
+          node --test tests/*.test.mjs
+          npm run build
+          cargo build --release --locked --target x86_64-pc-windows-msvc --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Empacotar runtimes e Playit
+        env:
+          CTSM_WEBVIEW2_CAB_URL: ${{ inputs.webview2_cab_url }}
+        run: ./packaging/empacotar-windows.ps1 -WebView2CabUrl $env:CTSM_WEBVIEW2_CAB_URL
+      - name: Validar a cópia do pacote com Fabric descartável
+        env:
+          CTSM_TEST_FABRIC: ${{ inputs.fabric_eula }}
+        run: ./packaging/testar-windows.ps1 -FabricEula:($env:CTSM_TEST_FABRIC -eq 'true')
+      - name: Gerar ZIP de distribuição
+        working-directory: distribuicao
+        run: 7z a -tzip CTSM-Windows-Portable.zip CTSM-Windows-Portable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CTSM-Windows-Portable
+          path: distribuicao/CTSM-Windows-Portable.zip
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: CTSM-Windows-logs
+          path: |
+            ${{ runner.temp }}/CTSM USB smoke/data/**/*.log
+            ${{ runner.temp }}/CTSM USB smoke/minecraft-server/logs/*.log
+          if-no-files-found: ignore

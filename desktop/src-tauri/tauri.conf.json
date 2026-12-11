@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CT Server Manager",
+  "version": "1.0.0-rc2",
+  "identifier": "com.diabloct.servermanager",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{"label":"main","create":false,"title":"CT Server Manager","width":1230,"height":820,"minWidth":640,"minHeight":500}],
+    "security": {"csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost https://api.modrinth.com; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"}
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+}

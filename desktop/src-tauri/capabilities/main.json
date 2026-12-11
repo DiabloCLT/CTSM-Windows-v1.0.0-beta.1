@@ -1,0 +1,18 @@
+{
+  "identifier": "main",
+  "webviews": [
+    "main"
+  ],
+  "permissions": [
+    "allow-call",
+    "allow-export-console",
+    "allow-open-profile",
+    "allow-manage-profile",
+    "core:window:allow-minimize",
+    "allow-open-modrinth",
+    "allow-open-web-link",
+    "allow-pick-import",
+    "allow-pick-executable",
+    "dialog:allow-message"
+  ]
+}

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, "Noto Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  --color-background: #101318;
+  --color-foreground: #e8edf4;
+  --color-card: #171b22;
+  --color-secondary: #1c222b;
+  --color-muted: #252d38;
+  --color-muted-foreground: #a0aebe;
+  --color-border: #2a3440;
+  --color-primary: #a9c0ff;
+  --color-primary-foreground: #172236;
+  --color-ring: #a9c0ff;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  scrollbar-color: #465767 #151920;
+}
+
+html, body, #root { margin: 0; height: 100%; }
+::selection { color: white; background: #3c5682; }
+
+@layer components {
+  .input {
+    @apply min-h-9 min-w-0 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring;
+  }
+  .heading { @apply text-base font-semibold tracking-tight; }
+  .notice { @apply rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground; }
+  .tab { @apply mb-1 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring; }
+  .tab[aria-pressed="true"] { @apply bg-muted text-foreground; }
+}
+
+:root {
+  --ui-fast: 140ms;
+  --ui-ease: cubic-bezier(.16, 1, .3, 1);
+  caret-color: var(--color-primary);
+  accent-color: var(--color-primary);
+}
+
+@layer components {
+  .tab { position: relative; isolation: isolate; }
+  .tab[aria-pressed="true"] { background: transparent; }
+  .tab-indicator {
+    @apply absolute inset-0 -z-10 rounded-md border border-[#354568] bg-[#26334b];
+  }
+  .input {
+    transition: background-color var(--ui-fast), border-color var(--ui-fast);
+  }
+  .input:hover, .input:focus-visible { border-color: #5b6c89; }
+  .mod-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+  }
+  .mod-card {
+    @apply relative flex min-w-0 flex-col rounded-xl border border-border bg-card;
+    transition: border-color var(--ui-fast), background-color var(--ui-fast);
+  }
+  .mod-card:focus-within, .mod-card:hover { border-color: #556581; }
+  .mod-card-link::after { content: ""; position: absolute; inset: 0; border-radius: .75rem; }
+  .mod-card-link:focus-visible::after { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  .mod-art {
+    @apply relative isolate h-28 rounded-t-[inherit] bg-[#202c41];
+  }
+  .mod-art::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    background: linear-gradient(90deg, #19243788, transparent 65%), linear-gradient(0deg, #11192670, transparent 60%);
+  }
+  .mod-art-echo, .mod-art-banner { @apply absolute inset-0 size-full rounded-[inherit] object-cover; }
+  .mod-art-echo { @apply object-contain object-right opacity-30; }
+  .mod-icon {
+    @apply absolute -bottom-6 left-4 z-10 grid size-15 place-items-center overflow-hidden rounded-xl border-2 border-card bg-secondary shadow-md;
+  }
+  .mod-installed {
+    @apply absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-md border border-[#385851] bg-[#172823] px-2 py-1 text-xs font-medium text-[#a1edc7];
+  }
+  .mod-tag {
+    @apply inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs text-muted-foreground;
+  }
+  .market-header {
+    @apply flex flex-wrap items-end justify-between gap-3 rounded-xl border border-border px-5 py-6 sm:px-7;
+    background: linear-gradient(115deg, #1e2b43, var(--color-card) 77%);
+  }
+  .market-toolbar { @apply flex flex-wrap items-center gap-2; }
+  .market-toolbar label { min-width: min(100%, 13rem); }
+  .mod-art-animated { height: clamp(9rem, 25vw, 18rem); }
+  .mod-art-demo { @apply object-contain; }
+  .mod-image:not([src]) { visibility: hidden; }
+  .project-description { @apply min-w-0 max-w-[72ch] text-sm leading-relaxed; overflow-wrap: anywhere; }
+  .project-description > :where(* + *) { @apply mt-4; }
+  .project-description :where(h1, h2, h3, h4, h5, h6) { @apply mt-6 mb-2 font-semibold text-foreground; }
+  .project-description > :first-child { margin-top: 0; }
+  .project-description h1 { @apply text-2xl; }
+  .project-description h2 { @apply text-xl; }
+  .project-description h3 { @apply text-lg; }
+  .project-description a { @apply text-primary underline underline-offset-2; }
+  .project-description ul { @apply list-disc pl-5; }
+  .project-description ol { @apply list-decimal pl-5; }
+  .project-description li + li { @apply mt-1; }
+  .project-description img { @apply inline-block max-w-full h-auto align-middle; min-width: 1px; min-height: 1em; }
+  .project-description :where([align="center"], center) { text-align: center; }
+  .project-description [align="left"] { text-align: left; }
+  .project-description [align="right"] { text-align: right; }
+  .project-description [align="justify"] { text-align: justify; }
+  .project-description pre { @apply overflow-auto rounded-lg border border-border bg-card p-3 text-xs; overflow-wrap: normal; }
+  .project-description :not(pre) > code { @apply rounded bg-secondary px-1 py-0.5; }
+  .project-description blockquote { @apply rounded-lg border border-border bg-secondary p-3; }
+  .project-table { @apply max-w-full overflow-x-auto; }
+  .project-table table { @apply w-full border-collapse; }
+  .project-table :where(th, td) { @apply border border-border px-3 py-2; }
+  .project-table th { @apply bg-secondary; }
+  .app-dialog {
+    @apply fixed inset-0 m-auto rounded-xl border border-border bg-card p-5 text-foreground shadow-xl;
+    width: min(28rem, calc(100% - 2rem));
+  }
+  .app-dialog-wide { width: min(65rem, calc(100% - 2rem)); }
+  .app-dialog::backdrop { background: rgb(7 11 20 / .66); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-fast: 0ms; }
+  .mod-grid *, .tab-indicator { scroll-behavior: auto; }
+}
+

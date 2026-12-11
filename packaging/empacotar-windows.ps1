@@ -37,7 +37,17 @@ try {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
     $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
     $crt = Get-ChildItem "$vs/VC/Redist/MSVC" -Directory |
-        Sort-Object { [version] $_.Name } -Descending |
+        Sort-Object {
+    if ($_.Name -match '^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?') {
+        [version]::new(
+            [int]$Matches[1],
+            [int]$(if ($Matches[2]) { $Matches[2] } else { 0 }),
+            [int]$(if ($Matches[3]) { $Matches[3] } else { 0 })
+        )
+    } else {
+        [version]'0.0.0'
+    }
+} -Descending
         ForEach-Object { Join-Path $_.FullName 'x64/Microsoft.VC143.CRT' } |
         Where-Object { Test-Path -LiteralPath $_ -PathType Container } |
         Select-Object -First 1
